@@ -1,0 +1,30 @@
+services:
+  jacob-api:
+    container_name: jacob-api
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    user: "1000:1000"
+
+    security_opt:
+      - no-new-privileges:true
+
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /run
+
+    ports:
+      - "127.0.0.1:3910:3910"
+
+    deploy:
+      resources:
+        limits:
+          cpus: '4'
+          memory: 1G
+
+    cap_drop:
+      - ALL
+
+    restart: unless-stopped
