@@ -19,9 +19,8 @@ RUN pip install --no-cache-dir --upgrade pip && \
 COPY . .
 
 ENV HF_HOME=/app/models
-
 RUN hf download jacob-ml/reward-predictor --local-dir /app/models
 
 EXPOSE 3910
 
-CMD ["gunicorn", "--bind", "0.0.0.0:3910", "app:app"]
+CMD ["gunicorn", "--bind", "0.0.0.0:3910", "src"]

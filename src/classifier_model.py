@@ -31,7 +31,7 @@ else:
 tokenizer = AutoTokenizer.from_pretrained(MODEL.name)
 model: DistilBertForSequenceClassification = (
     AutoModelForSequenceClassification.from_pretrained(
-        MODEL.name, dtype=preferred_dtype, device_map="auto"
+        MODEL.name, dtype=preferred_dtype, device_map="auto", cache_dir="/app/models"
     )
 )
 model.eval()

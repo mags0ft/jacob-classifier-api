@@ -30,3 +30,5 @@ def create_app() -> Flask:
 if __name__ == "__main__":
     app = create_app()
     app.run(port=3910, debug=True)
+else:
+    application = create_app()

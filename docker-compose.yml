@@ -5,18 +5,8 @@ services:
       context: .
       dockerfile: Dockerfile
 
-    user: "1000:1000"
-
     security_opt:
       - no-new-privileges:true
-
-    read_only: true
-    tmpfs:
-      - /tmp
-      - /run
-
-    ports:
-      - "127.0.0.1:3910:3910"
 
     deploy:
       resources:
@@ -24,7 +14,10 @@ services:
           cpus: '4'
           memory: 1G
 
-    cap_drop:
-      - ALL
+    environment:
+      - HF_HOME=/app/models
+
+    ports:
+      - "127.0.0.1:3910:3910"
 
     restart: unless-stopped
