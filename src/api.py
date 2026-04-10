@@ -92,6 +92,34 @@ exceeds the limit of {max_tokens} tokens",
     }
 
 
+def reconsolidate_splits(chunks: list[str]) -> list[str]:
+    """
+    Re-combines single-char splits like...
+
+    ["Hello, World", "!", " I am a person", "."]
+
+    back to ...
+
+    ["Hello, World!", " I am a person."]
+    """
+
+    output = []
+
+    cur = ""
+    for chunk in chunks:
+        if not cur:
+            cur = chunk
+            continue
+
+        if cur and len(chunk) == 1:
+            cur += chunk
+
+        output.append(cur)
+        cur = ""
+
+    return output
+
+
 def chunk_text(text: str, max_chunk_len: int = 1) -> list[str]:
     """
     Chunks up the text into smaller pieces, so they can be computed with more
@@ -100,6 +128,7 @@ def chunk_text(text: str, max_chunk_len: int = 1) -> list[str]:
 
     chunks = []
     split_text = split(r"(\n|\!|\?|\:|\.|\t)", text)
+    split_text = reconsolidate_splits(split_text)
     cur_chunk = {"begin": 0, "end": 0, "text": ""}
     ptr = 0
 
