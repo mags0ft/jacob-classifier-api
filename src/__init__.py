@@ -19,7 +19,7 @@ def create_app() -> Flask:
     @app.after_request
     def add_csp(response):
         response.headers["Content-Security-Policy"] = (
-            "default-src 'self'; img-src 'self' secure.gravatar.com"
+            "default-src 'self'; img-src 'self'"
         )
 
         return response
