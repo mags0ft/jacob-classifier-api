@@ -4,6 +4,7 @@ Provides the API endpoints.
 
 import time
 from re import split
+from string import hexdigits
 
 from flask import Blueprint, request
 
@@ -16,14 +17,30 @@ from .classifier_model import (
     MODEL,
 )
 from .config import MAX_PAYLOAD_TEXT_LENGTH, MAX_BATCH_SIZE
+from .rate_limiting import limiter, db
 
 api_v1_bp = Blueprint("api", __name__, url_prefix="/v1")
+
+hpc_limit = limiter.shared_limit(
+    "60/hour",
+    scope="hpc",
+    exempt_when=lambda: request.headers.get("Authentication", "").startswith("Bearer "),
+)
 
 
 def check_payload_constraints(payload: dict[str, str]) -> dict[str, str] | None:
     """
     Checks if all constraints by the payload are fulfilled.
     """
+
+    if auth_header := request.headers.get("Authentication", ""):
+        token = auth_header.strip().split()[-1]
+
+        if len(token) != 24 or any([c not in hexdigits for c in token]):
+            return {"status": "error", "details": "invalid key format"}, 403
+
+        if db.get(f"api-key-{token}") != "ok":
+            return {"status": "error", "details": "invalid API key"}, 403
 
     if not "text" in payload:
         return {
@@ -57,6 +74,7 @@ def check_payload_constraints(payload: dict[str, str]) -> dict[str, str] | None:
 
 
 @api_v1_bp.route("/rate", methods=["POST"])
+@hpc_limit
 def rate_sequence_endpoint():
     """
     API endpoint for rating a sequence.
@@ -151,6 +169,7 @@ def chunk_text(text: str, max_chunk_len: int = 1) -> list[str]:
 
 
 @api_v1_bp.route("/annotate", methods=["POST"])
+@hpc_limit
 def annotate_endpoint():
     """
     API endpoint for annotating longer texts.
@@ -197,3 +216,30 @@ def annotate_endpoint():
         "annotations": annotations,
         "elapsed": time.time() - start_time,
     }
+
+
+@api_v1_bp.errorhandler(404)
+def not_found(e):
+    """
+    Handler for 404 errors.
+    """
+
+    return {"status": "error", "details": "endpoint not found"}, 404
+
+
+@api_v1_bp.errorhandler(400)
+def bad_request(e):
+    """
+    Handler for 400 errors.
+    """
+
+    return {"status": "error", "details": "bad request"}, 400
+
+
+@api_v1_bp.errorhandler(429)
+def too_many_requests(e):
+    """
+    Handler for 429 errors.
+    """
+
+    return {"status": "error", "details": "rate limit exceeded"}, 429

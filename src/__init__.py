@@ -5,6 +5,7 @@ Main application control flow.
 from flask import Flask, session
 
 from .api import api_v1_bp
+from .rate_limiting import limiter
 
 
 def create_app() -> Flask:
@@ -15,6 +16,8 @@ def create_app() -> Flask:
     app = Flask(__name__)
 
     app.register_blueprint(api_v1_bp)
+
+    limiter.init_app(app)
 
     @app.after_request
     def add_csp(response):

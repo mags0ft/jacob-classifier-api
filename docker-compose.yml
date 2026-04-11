@@ -21,3 +21,18 @@ services:
       - "127.0.0.1:3910:3910"
 
     restart: unless-stopped
+
+  redis-server:
+    image: redis:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6379:6379"
+
+    command: redis-server --save 20 1 --loglevel warning
+
+    volumes:
+      - jacob-classifier-api-cache:/data
+
+volumes:
+  jacob-classifier-api-cache:
+    driver: local
