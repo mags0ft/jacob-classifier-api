@@ -2,6 +2,8 @@
 Provides helpful rate limiting utility for the API endpoints.
 """
 
+from os import getenv
+
 from flask import request
 from flask_limiter import Limiter
 from redis import Redis
@@ -28,11 +30,14 @@ def get_ip_address() -> str:
     return addr or "127.0.0.1"
 
 
-db = Redis()
+db = Redis(host="redis", port=3911, password=getenv("REDIS_PASSWORD"))
 
 
 limiter = Limiter(
     key_func=get_ip_address,
-    storage_uri="redis://localhost:6379",
-    storage_options={"socket_connect_timeout": 30},
+    storage_uri="redis://redis:3911",
+    storage_options={
+        "socket_connect_timeout": 30,
+        "password": getenv("REDIS_PASSWORD"),
+    },
 )

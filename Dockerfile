@@ -16,10 +16,10 @@ RUN pip install --no-cache-dir --upgrade pip && \
     pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu && \
     pip install --no-cache-dir -r requirements.txt
 
-COPY . .
-
 ENV HF_HOME=/app/models
 RUN hf download jacob-ml/reward-predictor --local-dir /app/models
+
+COPY . .
 
 EXPOSE 3910
 

@@ -4,32 +4,26 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-
-    security_opt:
-      - no-new-privileges:true
-
-    deploy:
-      resources:
-        limits:
-          cpus: '4'
-          memory: 1G
-
+    env_file:
+      - .env
     environment:
-      - HF_HOME=/app/models
-
+      HF_HOME: /app/models
+      REDIS_HOST: redis
+      REDIS_PORT: 3911
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
     ports:
       - "127.0.0.1:3910:3910"
-
     restart: unless-stopped
 
-  redis-server:
+  redis:
     image: redis:latest
-    restart: unless-stopped
+    env_file:
+      - .env
+    command: >
+      sh -c 'exec redis-server --save 20 1 --port 3911 --loglevel warning --requirepass "$${REDIS_PASSWORD}"'
     ports:
-      - "127.0.0.1:6379:6379"
-
-    command: redis-server --save 20 1 --loglevel warning
-
+      - "127.0.0.1:3911:3911"
+    restart: unless-stopped
     volumes:
       - jacob-classifier-api-cache:/data
 
