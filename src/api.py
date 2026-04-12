@@ -184,7 +184,7 @@ def annotate_endpoint():
 
     # 0.8 to account for slight inaccuracy (because we're assuming that
     # 1 tok = 4 chars)
-    max_len = 0.8 * get_max_number_of_tokens() / payload.get("accuracy", 1)
+    max_len = 0.65 * get_max_number_of_tokens() / payload.get("accuracy", 1)
 
     chunks = chunk_text(payload["text"], max_len)
     n_chunks = len(chunks)
