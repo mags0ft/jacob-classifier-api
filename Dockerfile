@@ -23,4 +23,4 @@ COPY . .
 
 EXPOSE 3910
 
-CMD ["gunicorn", "--bind", "0.0.0.0:3910", "src"]
+CMD ["gunicorn", "--timeout", "90", "--bind", "0.0.0.0:3910", "src"]
