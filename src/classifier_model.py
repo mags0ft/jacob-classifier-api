@@ -37,14 +37,14 @@ model: DistilBertForSequenceClassification = (
 model.eval()
 
 
-def tokenize_text(text: str | list[str]):
+def tokenize_text(text: str | list[str], truncate: bool = False):
     """
     Tokenizes a given string or list of strings of text.
     """
 
     return tokenizer(
         text.strip() if isinstance(text, str) else [t.strip() for t in text],
-        truncation=True,
+        truncation=truncate,
         padding="max_length",
         return_tensors="pt",
     ).to(model.device)

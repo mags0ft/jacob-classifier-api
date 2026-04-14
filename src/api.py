@@ -134,6 +134,9 @@ def reconsolidate_splits(chunks: list[str]) -> list[str]:
 
         output.append(cur)
         cur = ""
+        
+    if cur:
+        output.append(cur)
 
     return output
 
@@ -197,7 +200,7 @@ def annotate_endpoint():
 
     annotations = []
     for batch in batches:
-        tokens_batch = tokenize_text([chunk["text"] for chunk in batch])
+        tokens_batch = tokenize_text([chunk["text"] for chunk in batch], True)
         scores = rate_sequences_batch(tokens_batch)
         annotations.extend(
             [
